@@ -76,7 +76,6 @@ zoxide
 zram-generator
 zsh
 neofetch
-noctalia-shell-git
 pyprland
 python-pywalfox
 terminaltexteffects-git
