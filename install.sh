@@ -14,6 +14,28 @@ fi
 
 # --- Shared functions ---
 
+install_noctalia_qs() {
+    echo ":: Installing noctalia-qs from teezlabs fork..."
+    local build_dir
+    build_dir="$(mktemp -d)"
+    cp "$SCRIPT_DIR/src/noctalia-qs/PKGBUILD" "$build_dir/"
+    cd "$build_dir"
+    makepkg -si --noconfirm || die "Failed to build noctalia-qs"
+    cd "$SCRIPT_DIR"
+    rm -rf "$build_dir"
+}
+
+install_noctalia_shell() {
+    echo ":: Installing noctalia-shell from teezlabs fork..."
+    local build_dir
+    build_dir="$(mktemp -d)"
+    cp "$SCRIPT_DIR/src/noctalia-shell/PKGBUILD" "$build_dir/"
+    cd "$build_dir"
+    makepkg -si --noconfirm || die "Failed to build noctalia-shell"
+    cd "$SCRIPT_DIR"
+    rm -rf "$build_dir"
+}
+
 install_yay() {
     if ! command -v yay &>/dev/null; then
         echo ":: Installing Yay AUR helper..."
@@ -168,6 +190,9 @@ case $mode in
         echo ":: Installing packages..."
         yay -S --needed --noconfirm - < "$SCRIPT_DIR/src/yay.txt" || die "Package installation failed"
 
+        install_noctalia_qs
+        install_noctalia_shell
+
         clone_hyprcrux
         setup_zsh
 
@@ -190,9 +215,8 @@ case $mode in
         echo ":: Dotfiles-only install selected."
 
         install_yay
-
-        echo ":: Installing noctalia-shell-git..."
-        yay -S --needed --noconfirm noctalia-shell-git
+        install_noctalia_qs
+        install_noctalia_shell
 
         clone_hyprcrux
         setup_zsh
