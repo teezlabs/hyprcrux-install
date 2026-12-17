@@ -14,8 +14,8 @@
 
     
 > [!Warning]
-> This script is meant for Arch, Hyprland & Nvidia!<br>
-> Install your Nvidia driver first. The script doesn't install it, but it sets up the kernel modules if it finds it.<br>
+> This script is meant for Arch & Hyprland!<br>
+> It doesn't install or set up graphics drivers, so do that first.<br>
 
 Installs [crux-shell](https://github.com/teezlabs/crux-shell) and the [HyprCrux](https://github.com/teezlabs/HyprCrux) dotfiles.
 

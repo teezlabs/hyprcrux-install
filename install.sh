@@ -95,20 +95,6 @@ prompt_finish() {
     esac
 }
 
-setup_nvidia() {
-    if ! modinfo nvidia &>/dev/null; then
-        echo ":: No NVIDIA driver installed, skipping NVIDIA setup..."
-        return
-    fi
-    echo ":: Setting up NVIDIA modules..."
-    sudo cp "$SCRIPT_DIR/src/nvidia.conf" /etc/modprobe.d/nvidia.conf
-    if ! grep -q '^MODULES=.*nvidia_drm' /etc/mkinitcpio.conf; then
-        sudo cp /etc/mkinitcpio.conf /etc/mkinitcpio.conf.bak
-        sudo sed -i 's/^MODULES=(\(.*\))/MODULES=(\1 nvidia nvidia_modeset nvidia_uvm nvidia_drm)/' /etc/mkinitcpio.conf
-    fi
-    sudo mkinitcpio -P || die "mkinitcpio failed"
-}
-
 # --- Banner ---
 
 PYTHONPATH="$SCRIPT_DIR/src/tte" python -m terminaltexteffects beams << "EOF"
@@ -138,7 +124,7 @@ read -p "  Enter choice [1/2]: " mode
 case $mode in
     1)
         echo ""
-        echo ":: WARNING! These dotfiles are set up for Nvidia. Install the driver before running this."
+        echo ":: This installs the full package list and the GRUB theme."
         read -p ":: Continue? (Y/n) " confirm
         [[ -z "$confirm" ]] && confirm="Y"
         if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
@@ -153,7 +139,6 @@ case $mode in
 
         clone_hyprcrux
         setup_zsh
-        setup_nvidia
 
         echo ":: Installing Grub Theme..."
         sudo cp -r "$SCRIPT_DIR/src/cyberpunk_arcade/" /usr/share/grub/themes/
