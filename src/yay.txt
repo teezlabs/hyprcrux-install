@@ -18,7 +18,6 @@ firefox
 flatpak
 fzf
 git
-greetd
 grim
 grub
 gst-plugin-pipewire

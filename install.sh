@@ -152,12 +152,7 @@ case $mode in
         sudo cp "$SCRIPT_DIR/src/grub" /etc/default/
         sudo grub-mkconfig -o /boot/grub/grub.cfg || die "grub-mkconfig failed"
 
-        echo ":: Configuring greetd..."
-        sudo cp /usr/share/crux/greetd/config.toml /etc/greetd/config.toml
-
         sudo systemctl enable --now bluetooth
-        # Not --now: the login screen would take over this terminal
-        sudo systemctl enable greetd
 
         prompt_finish "Installation complete!"
         ;;
