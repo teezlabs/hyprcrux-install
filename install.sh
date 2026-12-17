@@ -38,9 +38,11 @@ clone_hyprcrux() {
         git clone https://github.com/teezlabs/HyprCrux ~/hyprcrux
     fi
     mkdir -p ~/.config
+    # crux keeps API keys in its settings, so don't lose an existing file
+    [ -f ~/.config/crux/settings.json ] && cp ~/.config/crux/settings.json ~/.config/crux/settings.json.bak
     cp -r ~/hyprcrux/.config/* ~/.config/
-    # qt6ct needs an absolute path to its color scheme
-    sed -i "s|/home/teez|$HOME|" ~/.config/qt6ct/qt6ct.conf
+    # These need absolute paths
+    sed -i "s|/home/teez|$HOME|" ~/.config/qt6ct/qt6ct.conf ~/.config/crux/settings.json
 }
 
 setup_zsh() {
@@ -173,7 +175,7 @@ case $mode in
 
         echo ":: Installing crux-shell and the programs the dotfiles use..."
         yay -S --needed --noconfirm crux-shell adw-gtk-theme pixora-icons-git \
-            hyprland kitty yazi neovim pyprland starship fzf zoxide eza fastfetch jq \
+            hyprland hyprpm kitty yazi neovim pyprland starship fzf zoxide eza fastfetch jq \
             grimblast-git swappy kvantum qt5ct qt6ct oxygen-cursors xorg-xrandr \
             otf-departure-mono noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-nerd-fonts-symbols || die "Failed to install crux-shell"
 

@@ -24,6 +24,7 @@ gst-plugin-pipewire
 htop
 hypridle
 hyprland
+hyprpm
 intel-ucode
 iwd
 kitty
