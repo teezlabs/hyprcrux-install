@@ -6,8 +6,8 @@
 
 <div align="center">
   
-![GitHub Repo stars](https://img.shields.io/github/stars/xsghetti/script?style=for-the-badge&logo=github&color=pink)
-![GitHub commit activity](https://img.shields.io/github/commit-activity/t/xsghetti/script?style=for-the-badge&logo=github&color=lightgreen)
+![GitHub Repo stars](https://img.shields.io/github/stars/teezlabs/hyprcrux-install?style=for-the-badge&logo=github&color=pink)
+![GitHub commit activity](https://img.shields.io/github/commit-activity/t/teezlabs/hyprcrux-install?style=for-the-badge&logo=github&color=lightgreen)
 ![Static Badge](https://img.shields.io/badge/hypr-crux-lightblue?style=for-the-badge)
 
 </div>
@@ -17,6 +17,12 @@
 > This script is meant for Arch, Hyprland & Nvidia!<br>
 > This script no longer downloads ```nvidia-dkms``` and ```nvidia-utils```.<br>
 > However, it does set Nvidia modules to the kernel.<br>
+
+Installs [crux-shell](https://github.com/teezlabs/crux-shell) and the [HyprCrux](https://github.com/teezlabs/HyprCrux) dotfiles. Total Install also sets up crux's greetd login screen.
+
+The ALT+TAB overview is a Hyprland plugin. Add it from inside Hyprland:
+
+    hyprpm add https://github.com/teezlabs/hyprland-scroll-overview && hyprpm enable scrolloverview
 
 
     git clone https://github.com/teezlabs/hyprcrux-install

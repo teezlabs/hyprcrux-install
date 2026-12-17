@@ -49,7 +49,6 @@ pavucontrol
 pipewire-alsa
 pipewire-jack
 pipewire-pulse
-polkit-kde-agent
 power-profiles-daemon
 python-pip
 qt5-wayland
@@ -75,7 +74,6 @@ xorg-xinit
 zoxide
 zram-generator
 zsh
-neofetch
 pyprland
 python-pywalfox
 terminaltexteffects-git
@@ -85,8 +83,12 @@ cliphist
 otf-departure-mono
 oxygen-cursors
 jq
-grimblast
+grimblast-git
 starship
 eza
 bat
 fastfetch
+crux-shell
+pixora-icons-git
+imagemagick
+xorg-xrandr
