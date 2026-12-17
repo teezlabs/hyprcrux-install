@@ -41,7 +41,6 @@ clone_hyprcrux() {
     cp -r ~/hyprcrux/.config/* ~/.config/
     # qt6ct needs an absolute path to its color scheme
     sed -i "s|/home/teez|$HOME|" ~/.config/qt6ct/qt6ct.conf
-    sudo cp -r ~/hyprcrux/src/fonts/* /usr/share/fonts/
 }
 
 setup_zsh() {
@@ -153,12 +152,7 @@ case $mode in
         sudo cp "$SCRIPT_DIR/src/grub" /etc/default/
         sudo grub-mkconfig -o /boot/grub/grub.cfg || die "grub-mkconfig failed"
 
-        echo ":: Configuring greetd..."
-        sudo cp /usr/share/crux/greetd/config.toml /etc/greetd/config.toml
-
         sudo systemctl enable --now bluetooth
-        # Not --now: the login screen would take over this terminal
-        sudo systemctl enable greetd
 
         prompt_finish "Installation complete!"
         ;;
@@ -170,7 +164,8 @@ case $mode in
         install_yay
 
         echo ":: Installing crux-shell..."
-        yay -S --needed --noconfirm crux-shell adw-gtk-theme pixora-icons-git || die "Failed to install crux-shell"
+        yay -S --needed --noconfirm crux-shell adw-gtk-theme pixora-icons-git \
+            otf-departure-mono noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-nerd-fonts-symbols || die "Failed to install crux-shell"
 
         clone_hyprcrux
         setup_zsh

@@ -18,7 +18,6 @@ firefox
 flatpak
 fzf
 git
-greetd
 grim
 grub
 gst-plugin-pipewire
@@ -92,3 +91,7 @@ crux-shell
 pixora-icons-git
 imagemagick
 xorg-xrandr
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+ttf-nerd-fonts-symbols

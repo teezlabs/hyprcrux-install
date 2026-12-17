@@ -18,7 +18,7 @@
 > This script no longer downloads ```nvidia-dkms``` and ```nvidia-utils```.<br>
 > However, it does set Nvidia modules to the kernel.<br>
 
-Installs [crux-shell](https://github.com/teezlabs/crux-shell) and the [HyprCrux](https://github.com/teezlabs/HyprCrux) dotfiles. Total Install also sets up crux's greetd login screen.
+Installs [crux-shell](https://github.com/teezlabs/crux-shell) and the [HyprCrux](https://github.com/teezlabs/HyprCrux) dotfiles.
 
 The ALT+TAB overview is a Hyprland plugin. Add it from inside Hyprland:
 
