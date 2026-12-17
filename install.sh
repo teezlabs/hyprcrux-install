@@ -14,28 +14,6 @@ fi
 
 # --- Shared functions ---
 
-install_noctalia_qs() {
-    echo ":: Installing noctalia-qs from teezlabs fork..."
-    local build_dir
-    build_dir="$(mktemp -d)"
-    cp "$SCRIPT_DIR/src/noctalia-qs/PKGBUILD" "$build_dir/"
-    cd "$build_dir"
-    makepkg -si --noconfirm || die "Failed to build noctalia-qs"
-    cd "$SCRIPT_DIR"
-    rm -rf "$build_dir"
-}
-
-install_noctalia_shell() {
-    echo ":: Installing noctalia-shell from teezlabs fork..."
-    local build_dir
-    build_dir="$(mktemp -d)"
-    cp "$SCRIPT_DIR/src/noctalia-shell/PKGBUILD" "$build_dir/"
-    cd "$build_dir"
-    makepkg -si --noconfirm || die "Failed to build noctalia-shell"
-    cd "$SCRIPT_DIR"
-    rm -rf "$build_dir"
-}
-
 install_yay() {
     if ! command -v yay &>/dev/null; then
         echo ":: Installing Yay AUR helper..."
@@ -57,44 +35,21 @@ clone_hyprcrux() {
         echo ":: hyprcrux already cloned, pulling latest changes..."
         git -C ~/hyprcrux pull
     else
-        git clone https://github.com/xsghetti/hyprcrux ~/hyprcrux
+        git clone https://github.com/teezlabs/HyprCrux ~/hyprcrux
     fi
+    mkdir -p ~/.config
     cp -r ~/hyprcrux/.config/* ~/.config/
-    sudo cp -r ~/hyprcrux/src/icons/* /usr/share/icons/
+    # qt6ct needs an absolute path to its color scheme
+    sed -i "s|/home/teez|$HOME|" ~/.config/qt6ct/qt6ct.conf
     sudo cp -r ~/hyprcrux/src/fonts/* /usr/share/fonts/
-    sudo cp -r ~/hyprcrux/src/themes/* /usr/share/themes/
-    sudo cp ~/hyprcrux/dashboard.sh /usr/local/bin/dashboard
-    sudo chmod +x /usr/local/bin/dashboard
 }
 
 setup_zsh() {
     echo ":: Restoring ZSH..."
     sudo pacman -S --noconfirm zsh
-    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
-    cp -r "$SCRIPT_DIR/src/powerlevel10k" ~/.oh-my-zsh/custom/themes/
-
-    local zsh_custom="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
-
-    if [ -d "$zsh_custom/plugins/zsh-syntax-highlighting" ]; then
-        git -C "$zsh_custom/plugins/zsh-syntax-highlighting" pull
-    else
-        git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$zsh_custom/plugins/zsh-syntax-highlighting"
-    fi
-
-    if [ -d "$zsh_custom/plugins/zsh-autosuggestions" ]; then
-        git -C "$zsh_custom/plugins/zsh-autosuggestions" pull
-    else
-        git clone https://github.com/zsh-users/zsh-autosuggestions "$zsh_custom/plugins/zsh-autosuggestions"
-    fi
-
-    if [ -d "$zsh_custom/plugins/fzf-tab" ]; then
-        git -C "$zsh_custom/plugins/fzf-tab" pull
-    else
-        git clone https://github.com/Aloxaf/fzf-tab "$zsh_custom/plugins/fzf-tab"
-    fi
-
     cp ~/hyprcrux/src/.zshrc ~/
-    cp ~/hyprcrux/src/.p10k.zsh ~/
+    # antidote installs these plugins the first time zsh starts
+    cp ~/hyprcrux/src/.zsh_plugins.txt ~/
     sudo usermod -s "$(which zsh)" "$USER"
 }
 
@@ -154,7 +109,7 @@ PYTHONPATH="$SCRIPT_DIR/src/tte" python -m terminaltexteffects beams << "EOF"
  ░  ░  ░░ ░                 ░     ░ ░         ░        ░      ░    ░
         ░ ░                       ░
                            The Future Is Now
-                             ©xSghetti 2026
+                               ©Teez 2026
 -----------------------------------------------------------------------
 EOF
 
@@ -190,9 +145,6 @@ case $mode in
         echo ":: Installing packages..."
         yay -S --needed --noconfirm - < "$SCRIPT_DIR/src/yay.txt" || die "Package installation failed"
 
-        install_noctalia_qs
-        install_noctalia_shell
-
         clone_hyprcrux
         setup_zsh
 
@@ -202,10 +154,11 @@ case $mode in
         sudo grub-mkconfig -o /boot/grub/grub.cfg || die "grub-mkconfig failed"
 
         echo ":: Configuring greetd..."
-        sudo cp "$SCRIPT_DIR/src/config.toml" /etc/greetd/
+        sudo cp /usr/share/crux/greetd/config.toml /etc/greetd/config.toml
 
         sudo systemctl enable --now bluetooth
-        sudo systemctl enable --now greetd
+        # Not --now: the login screen would take over this terminal
+        sudo systemctl enable greetd
 
         prompt_finish "Installation complete!"
         ;;
@@ -215,8 +168,9 @@ case $mode in
         echo ":: Dotfiles-only install selected."
 
         install_yay
-        install_noctalia_qs
-        install_noctalia_shell
+
+        echo ":: Installing crux-shell..."
+        yay -S --needed --noconfirm crux-shell adw-gtk-theme pixora-icons-git || die "Failed to install crux-shell"
 
         clone_hyprcrux
         setup_zsh
