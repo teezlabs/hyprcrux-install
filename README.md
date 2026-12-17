@@ -15,8 +15,7 @@
     
 > [!Warning]
 > This script is meant for Arch, Hyprland & Nvidia!<br>
-> This script no longer downloads ```nvidia-dkms``` and ```nvidia-utils```.<br>
-> However, it does set Nvidia modules to the kernel.<br>
+> Install your Nvidia driver first. The script doesn't install it, but it sets up the kernel modules if it finds it.<br>
 
 Installs [crux-shell](https://github.com/teezlabs/crux-shell) and the [HyprCrux](https://github.com/teezlabs/HyprCrux) dotfiles.
 

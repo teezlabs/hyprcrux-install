@@ -93,6 +93,20 @@ prompt_finish() {
     esac
 }
 
+setup_nvidia() {
+    if ! modinfo nvidia &>/dev/null; then
+        echo ":: No NVIDIA driver installed, skipping NVIDIA setup..."
+        return
+    fi
+    echo ":: Setting up NVIDIA modules..."
+    sudo cp "$SCRIPT_DIR/src/nvidia.conf" /etc/modprobe.d/nvidia.conf
+    if ! grep -q '^MODULES=.*nvidia_drm' /etc/mkinitcpio.conf; then
+        sudo cp /etc/mkinitcpio.conf /etc/mkinitcpio.conf.bak
+        sudo sed -i 's/^MODULES=(\(.*\))/MODULES=(\1 nvidia nvidia_modeset nvidia_uvm nvidia_drm)/' /etc/mkinitcpio.conf
+    fi
+    sudo mkinitcpio -P || die "mkinitcpio failed"
+}
+
 # --- Banner ---
 
 PYTHONPATH="$SCRIPT_DIR/src/tte" python -m terminaltexteffects beams << "EOF"
@@ -122,22 +136,13 @@ read -p "  Enter choice [1/2]: " mode
 case $mode in
     1)
         echo ""
-        echo ":: WARNING! This script is meant for Nvidia users only!"
-        echo ":: It no longer installs the nvidia-dkms and nvidia-utils packages, but it does apply Nvidia modules."
+        echo ":: WARNING! These dotfiles are set up for Nvidia. Install the driver before running this."
         read -p ":: Continue? (Y/n) " confirm
         [[ -z "$confirm" ]] && confirm="Y"
         if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
             echo ":: Exiting..."
             exit 0
         fi
-
-        echo ":: Configuring mkinitcpio..."
-        sudo cp "$SCRIPT_DIR/src/mkinitcpio.conf" /etc/mkinitcpio.conf
-
-        echo ":: Setting up NVIDIA modules..."
-        sudo cp "$SCRIPT_DIR/src/nvidia.conf" /etc/modprobe.d/nvidia.conf
-
-        sudo mkinitcpio -P || die "mkinitcpio failed"
 
         install_yay
 
@@ -146,10 +151,13 @@ case $mode in
 
         clone_hyprcrux
         setup_zsh
+        setup_nvidia
 
         echo ":: Installing Grub Theme..."
         sudo cp -r "$SCRIPT_DIR/src/cyberpunk_arcade/" /usr/share/grub/themes/
-        sudo cp "$SCRIPT_DIR/src/grub" /etc/default/
+        sudo cp /etc/default/grub /etc/default/grub.bak
+        sudo sed -i '/^#\?GRUB_THEME=/d' /etc/default/grub
+        echo 'GRUB_THEME="/usr/share/grub/themes/cyberpunk_arcade/theme.txt"' | sudo tee -a /etc/default/grub >/dev/null
         sudo grub-mkconfig -o /boot/grub/grub.cfg || die "grub-mkconfig failed"
 
         sudo systemctl enable --now bluetooth
@@ -163,8 +171,10 @@ case $mode in
 
         install_yay
 
-        echo ":: Installing crux-shell..."
+        echo ":: Installing crux-shell and the programs the dotfiles use..."
         yay -S --needed --noconfirm crux-shell adw-gtk-theme pixora-icons-git \
+            hyprland kitty yazi neovim pyprland starship fzf zoxide eza fastfetch jq \
+            grimblast-git swappy kvantum qt5ct qt6ct oxygen-cursors xorg-xrandr \
             otf-departure-mono noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-nerd-fonts-symbols || die "Failed to install crux-shell"
 
         clone_hyprcrux
