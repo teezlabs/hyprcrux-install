@@ -38,9 +38,11 @@ clone_hyprcrux() {
         git clone https://github.com/teezlabs/HyprCrux ~/hyprcrux
     fi
     mkdir -p ~/.config
+    # crux keeps API keys in its settings, so don't lose an existing file
+    [ -f ~/.config/crux/settings.json ] && cp ~/.config/crux/settings.json ~/.config/crux/settings.json.bak
     cp -r ~/hyprcrux/.config/* ~/.config/
-    # qt6ct needs an absolute path to its color scheme
-    sed -i "s|/home/teez|$HOME|" ~/.config/qt6ct/qt6ct.conf
+    # These need absolute paths
+    sed -i "s|/home/teez|$HOME|" ~/.config/qt6ct/qt6ct.conf ~/.config/crux/settings.json
 }
 
 setup_zsh() {
@@ -122,22 +124,13 @@ read -p "  Enter choice [1/2]: " mode
 case $mode in
     1)
         echo ""
-        echo ":: WARNING! This script is meant for Nvidia users only!"
-        echo ":: It no longer installs the nvidia-dkms and nvidia-utils packages, but it does apply Nvidia modules."
+        echo ":: This installs the full package list and the GRUB theme."
         read -p ":: Continue? (Y/n) " confirm
         [[ -z "$confirm" ]] && confirm="Y"
         if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
             echo ":: Exiting..."
             exit 0
         fi
-
-        echo ":: Configuring mkinitcpio..."
-        sudo cp "$SCRIPT_DIR/src/mkinitcpio.conf" /etc/mkinitcpio.conf
-
-        echo ":: Setting up NVIDIA modules..."
-        sudo cp "$SCRIPT_DIR/src/nvidia.conf" /etc/modprobe.d/nvidia.conf
-
-        sudo mkinitcpio -P || die "mkinitcpio failed"
 
         install_yay
 
@@ -149,7 +142,9 @@ case $mode in
 
         echo ":: Installing Grub Theme..."
         sudo cp -r "$SCRIPT_DIR/src/cyberpunk_arcade/" /usr/share/grub/themes/
-        sudo cp "$SCRIPT_DIR/src/grub" /etc/default/
+        sudo cp /etc/default/grub /etc/default/grub.bak
+        sudo sed -i '/^#\?GRUB_THEME=/d' /etc/default/grub
+        echo 'GRUB_THEME="/usr/share/grub/themes/cyberpunk_arcade/theme.txt"' | sudo tee -a /etc/default/grub >/dev/null
         sudo grub-mkconfig -o /boot/grub/grub.cfg || die "grub-mkconfig failed"
 
         sudo systemctl enable --now bluetooth
@@ -163,8 +158,10 @@ case $mode in
 
         install_yay
 
-        echo ":: Installing crux-shell..."
+        echo ":: Installing crux-shell and the programs the dotfiles use..."
         yay -S --needed --noconfirm crux-shell adw-gtk-theme pixora-icons-git \
+            hyprland hyprpm kitty yazi neovim pyprland starship fzf zoxide eza fastfetch jq \
+            grimblast-git swappy kvantum qt5ct qt6ct oxygen-cursors xorg-xrandr \
             otf-departure-mono noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-nerd-fonts-symbols || die "Failed to install crux-shell"
 
         clone_hyprcrux
